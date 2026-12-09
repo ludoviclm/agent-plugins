@@ -6,7 +6,12 @@
 
 ### Load only the Claude Code plugins each project needs. Say which profile you want, in plain language, from inside the session:
 
-![Animated demo: /context reads 39.6k tokens under the global profile; "switch to the web profile"; after a window reload, the same conversation opens under basic + web and /context reads 26.6k tokens, 13k fewer](../../docs/context-profile-switch.gif)
+<!-- HTML so the GIF (960 px) spans the column like the 2400 px PNGs below -->
+<img src="../../docs/context-profile-switch.gif" width="100%" alt="Animated demo: /context reads 39.6k tokens under the global profile; &quot;switch to the web profile&quot;; after a window reload, the same conversation opens under basic + web and /context reads 26.6k tokens, 13k fewer">
+
+On my setup, that switch starts every session with 13k fewer tokens (Claude Code 2.1.302,
+figures from `/context`). Here is the full answer Claude gives when you ask for it: what it
+turns on, what it turns off, and when it applies.
 
 ![A Claude Code session: "switch to the web profile" moves the folder from the global profile to the web profile, turns the data plugins off and denies the Artifact tool](../../docs/context-profile-session.png)
 
