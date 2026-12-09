@@ -7,6 +7,8 @@
 **Load only the Claude Code plugins each project needs.** Say which profile you want, in plain
 language, from inside the session:
 
+![Animated demo: /context reads 39.6k tokens under the global profile; "switch to the web profile"; after a window reload, the same conversation opens under basic + web and /context reads 26.6k tokens, 13k fewer](../../docs/context-profile-switch.gif)
+
 ![A Claude Code session: "switch to the web profile" moves the folder from the global profile to the web profile, turns the data plugins off and denies the Artifact tool](../../docs/context-profile-session.png)
 
 Reload the window (VS Code) or run `claude --continue`: the same conversation restarts
@@ -236,10 +238,14 @@ it by hand.
 
 ## What I learned building it
 
-- **Cutting a plugin saves few tokens, but gives descriptions back to the other skills.** The
-  win is routing: Claude picks the right skill more often.
-- **The big token savings are tools, not skills.** On my setup, the `Artifact` tool alone
-  weighed about 13,000 tokens.
+- **Cutting a plugin gives descriptions back to the other skills.** The win is routing: Claude
+  picks the right skill more often.
+- **The token gain comes from tools and skills together.** On Claude Code 2.1.302
+  (2026-12-09), `/context` in a test folder read 39.6k tokens at session start under
+  `global`, 26.6k under `web`: 13k fewer, with system tools from 14.8k to 8.7k and skills from
+  10k to 5k. The skills line only drops once the listing is under its budget (see below).
+  Earlier versions loaded more of Claude Code's own tools at start: the `Artifact` tool alone
+  then weighed about 12,000 tokens.
 - **MCP servers weigh little, as long as their tools are deferred.** With tool search on (the
   default), MCP tools are loaded on demand: `/context` shows them as "MCP tools (deferred)",
   outside the total. On Claude Code 2.1.302, denying eight MCP servers (about 119,000 tokens

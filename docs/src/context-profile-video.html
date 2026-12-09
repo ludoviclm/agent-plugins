@@ -1,0 +1,164 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Animated demo of a profile switch, 1080x1350 (LinkedIn 4:5). render(t) draws the frame at
+     t seconds; render.js steps through it and ffmpeg assembles the frames. The /context figures
+     are real: Claude Code 2.1.302, folder test-site, measured 2026-12-09. -->
+<style>
+  :root { --surface-1: #faf8f3; --text-primary: #141414; --text-secondary: #52514e; --text-muted: #85837d;
+          --series-1: #6250d6; --term-bg: #1e1b2e; --term-text: #f0efec; --term-muted: #9d99b3;
+          --mark: rgba(255,208,0,.85); --mark-ink: #0d5c31; }
+  html, body { margin: 0; background: var(--surface-1); }
+  body { width: 1080px; height: 1350px; overflow: hidden; position: relative;
+         font: 26px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--text-primary); }
+  .eyebrow { position: absolute; left: 70px; top: 64px; font-size: 22px; letter-spacing: 3px; text-transform: uppercase;
+             color: var(--text-muted); font-weight: 600; }
+  /* Captions: one per scene, stacked at the same place */
+  .cap { position: absolute; left: 70px; right: 70px; top: 110px; }
+  .cap h1 { font-size: 64px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -.01em; }
+  .cap p { font-size: 32px; margin: 0; color: var(--text-secondary); }
+  .cap .key { display: inline-block; color: var(--mark-ink); padding: 0 14px; margin-left: -14px; border-radius: 12px 4px 14px 6px;
+              background: linear-gradient(100deg, rgba(255,214,0,0) 1%, var(--mark) 3%, rgba(255,200,0,.75) 96%, rgba(255,214,0,0) 99%); }
+  /* Terminal card */
+  .card { position: absolute; left: 70px; right: 70px; top: 330px; height: 740px; box-sizing: border-box; overflow: hidden;
+          background: var(--term-bg); border-radius: 20px; padding: 40px 46px; color: var(--term-text); }
+  .scene { position: absolute; left: 46px; right: 46px; top: 40px; }
+  .mono { font-family: "Cascadia Code", Consolas, monospace; }
+  .prompt { font-size: 34px; color: #fff; }
+  .prompt .gt { color: var(--term-muted); margin-right: 16px; }
+  .caret { display: inline-block; width: 14px; height: 32px; background: #cfc8ff; vertical-align: -5px; margin-left: 4px; }
+  .muted { color: var(--term-muted); }
+  .banner { font-size: 30px; padding: 18px 26px; border-radius: 12px; background: #2a2740; }
+  .banner b { color: #fff; font-weight: 600; }
+  .row { position: relative; padding-left: 34px; margin: 16px 0; font-size: 30px; }
+  .row::before { content: ""; position: absolute; left: 4px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: #5d5978; }
+  .row.a::before { background: #8b7cf0; }
+  ul { margin: 6px 0 0 34px; padding-left: 28px; font-size: 29px; }
+  li { margin: 8px 0; }
+  li::marker { color: #8b7cf0; }
+  b { font-weight: 650; color: #fff; }
+  code { white-space: nowrap; font: 25px "Cascadia Code", Consolas, monospace; background: #2e2b45; color: #d3ccff; border-radius: 5px; padding: 1px 7px; }
+  table { border-collapse: collapse; font-size: 32px; margin-top: 30px; width: 100%; }
+  td { padding: 16px 6px; border-bottom: 1px solid #34304d; }
+  td.n { text-align: right; font-family: "Cascadia Code", Consolas, monospace; color: #fff; width: 190px; }
+  td.was { text-align: right; font-family: "Cascadia Code", Consolas, monospace; color: var(--term-muted); width: 210px; }
+  tr.total td { font-weight: 700; font-size: 36px; color: #fff; border-bottom: 2px solid #5d5978; }
+  tr.total td.was { color: var(--term-muted); font-weight: 400; font-size: 30px; }
+  .gain { position: absolute; right: 0; top: 490px; font: 700 72px "Ink Free", "Segoe Print", cursive; color: var(--mark-ink);
+          padding: 6px 22px; border-radius: 14px 5px 16px 7px; transform: rotate(-4deg);
+          background: linear-gradient(100deg, rgba(255,214,0,0) 1%, var(--mark) 3%, rgba(255,200,0,.8) 96%, rgba(255,214,0,0) 99%); }
+  .gain small { display: block; font-size: 30px; font-weight: 400; color: #3a3936; }
+  .palette { position: absolute; left: 50%; top: 110px; transform: translateX(-50%); width: 760px; box-sizing: border-box;
+             background: #f3f1ec; color: #141414; border-radius: 12px; padding: 18px 26px; font-size: 28px;
+             box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  .palette .q { color: #6250d6; margin-right: 12px; }
+  .flash { position: absolute; inset: 0; background: #faf8f3; }
+  /* End card */
+  .end { position: absolute; left: 70px; right: 70px; top: 360px; text-align: left; }
+  .end .name { font-size: 84px; font-weight: 700; letter-spacing: -.01em; }
+  .end .repo { font-size: 38px; color: var(--text-secondary); margin-top: 8px; }
+  .end .own { margin-top: 70px; font: 700 64px "Ink Free", "Segoe Print", cursive; color: var(--series-1); transform: rotate(-3deg); transform-origin: left; }
+  .end .own span { display: block; font: 400 30px "Cascadia Code", Consolas, monospace; color: var(--text-secondary); margin-top: 10px; }
+  .footer { position: absolute; left: 70px; right: 70px; bottom: 60px; border-top: 2px solid #e2dfd7; padding-top: 26px;
+            font-size: 28px; color: var(--text-secondary); }
+  .footer b { color: var(--text-primary); }
+  [data-in] { opacity: 0; }
+</style></head>
+<body>
+<div class="eyebrow">Claude Code &middot; context-profile plugin</div>
+
+<!-- Captions -->
+<div class="cap" data-in="0.2" data-out="6.6"><h1>Every plugin loaded.</h1><p>39.6k tokens before you type a word.</p></div>
+<div class="cap" data-in="6.8" data-out="13.0"><h1>One sentence to switch.</h1><p>Plain language, no config to edit.</p></div>
+<div class="cap" data-in="13.2" data-out="17.4"><h1>Reload the window.</h1><p>Same conversation, lighter context.</p></div>
+<div class="cap" data-in="17.6" data-out="23.6"><h1><span class="key">Fewer tokens,</span></h1><p>and Claude picks the right skill more often.</p></div>
+<div class="cap" data-in="23.8"><h1>One profile per project.</h1><p>Free and open source.</p></div>
+
+<div class="card" data-in="-1" data-out="23.6">
+  <!-- Scene A: /context under global -->
+  <div class="scene" data-in="0.3" data-out="6.6">
+    <div class="banner mono" data-in="0.3"><span class="muted">Context profile:</span> <b>global</b></div>
+    <div class="prompt mono" style="margin-top:34px"><span class="gt">&rsaquo;</span><span data-type="/context" data-t0="1.0" data-t1="1.7"></span><span class="caret" data-blink="0.8" data-until="1.9"></span></div>
+    <table data-in="2.1">
+      <tr class="total"><td>Context at session start</td><td class="n">39.6k</td><td class="was"></td></tr>
+      <tr><td>System tools</td><td class="n">14.8k</td><td class="was"></td></tr>
+      <tr><td>Skills</td><td class="n">10.0k</td><td class="was"></td></tr>
+    </table>
+  </div>
+
+  <!-- Scene B: the switch -->
+  <div class="scene" data-in="6.8" data-out="13.0">
+    <div class="prompt mono"><span class="gt">&rsaquo;</span><span data-type="switch to the web profile" data-t0="7.0" data-t1="8.6"></span><span class="caret" data-blink="6.8" data-until="8.8"></span></div>
+    <div style="margin-top:26px">
+      <div class="row muted" data-in="9.0">Current context profile: global.</div>
+      <div class="row a" data-in="9.6">Switched this folder to the <b>web</b> profile.</div>
+      <ul>
+        <li data-in="10.1"><b>Plugins on</b>: <code>frontend-design</code>, <code>modern-web-guidance</code></li>
+        <li data-in="10.5"><b>Plugins off</b>: <code>databricks</code>, <code>figma</code>, <code>powerbi-authoring</code>&hellip;</li>
+        <li data-in="10.9"><b>Tools denied</b>: <code>Artifact</code></li>
+      </ul>
+      <div class="row a" data-in="11.5" style="margin-top:22px">Applies when the session restarts: <b>reload the window</b> to keep this conversation.</div>
+    </div>
+  </div>
+
+  <!-- Scene C: reload -->
+  <div class="scene" data-in="14.0" data-out="17.4">
+    <div class="banner mono" data-in="14.6"><span class="muted">Context profile:</span> <b>basic + web</b></div>
+    <div class="row muted" data-in="15.3" style="margin-top:30px">Conversation resumed.</div>
+  </div>
+  <div class="palette" data-in="13.2" data-out="14.0"><span class="q">&gt;</span>Developer: Reload Window</div>
+  <div class="flash" data-in="13.9" data-out="14.3"></div>
+
+  <!-- Scene D: /context under web -->
+  <div class="scene" data-in="17.6" data-out="23.6">
+    <div class="banner mono"><span class="muted">Context profile:</span> <b>basic + web</b></div>
+    <div class="prompt mono" style="margin-top:34px"><span class="gt">&rsaquo;</span><span data-type="/context" data-t0="17.9" data-t1="18.5"></span><span class="caret" data-blink="17.6" data-until="18.7"></span></div>
+    <table data-in="18.9">
+      <tr class="total"><td>Context at session start</td><td class="n" data-count="39.6,26.6" data-c0="19.2" data-c1="20.4">39.6k</td><td class="was" data-in="20.4">was 39.6k</td></tr>
+      <tr><td>System tools</td><td class="n" data-count="14.8,8.7" data-c0="19.2" data-c1="20.4">14.8k</td><td class="was" data-in="20.4">was 14.8k</td></tr>
+      <tr><td>Skills</td><td class="n" data-count="10.0,5.0" data-c0="19.2" data-c1="20.4">10.0k</td><td class="was" data-in="20.4">was 10.0k</td></tr>
+    </table>
+    <div class="gain" data-in="20.9">&minus;13k tokens<small>every session</small></div>
+  </div>
+</div>
+
+<!-- Scene E: end card -->
+<div class="end" data-in="23.8">
+  <div class="name">context-profile</div>
+  <div class="repo">github.com/ludoviclm/agent-plugins &middot; MIT</div>
+  <div class="own" data-in="24.6">Make your own profiles.<span>pbi &middot; databricks &middot; docs &middot; design &middot; &hellip;</span></div>
+</div>
+
+<div class="footer"><b>context-profile</b> &middot; Claude Code 2.1.302 &middot; figures from /context, Dec 2026</div>
+
+<script>
+  // Deterministic frame renderer: everything depends on t only, so any frame can be drawn in any order.
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => 1 - Math.pow(1 - x, 3);
+  const FADE = 0.25;
+  function render(t) {
+    for (const el of document.querySelectorAll("[data-in]")) {
+      const tin = +el.dataset.in, tout = el.dataset.out ? +el.dataset.out : Infinity;
+      const a = ease(clamp((t - tin) / FADE)) * (1 - clamp((t - tout + FADE) / FADE));
+      el.style.opacity = a;
+      // Small rise on entry, except for absolutely placed layers that carry their own transform
+      if (!el.classList.contains("gain") && !el.classList.contains("palette") && !el.classList.contains("own"))
+        el.style.transform = `translateY(${(1 - ease(clamp((t - tin) / FADE))) * 14}px)`;
+    }
+    for (const el of document.querySelectorAll("[data-type]")) {
+      const s = el.dataset.type, k = Math.round(clamp((t - +el.dataset.t0) / (+el.dataset.t1 - +el.dataset.t0)) * s.length);
+      el.textContent = s.slice(0, k);
+    }
+    for (const el of document.querySelectorAll("[data-blink]")) {
+      const on = t >= +el.dataset.blink && t < +el.dataset.until && Math.floor(t * 2.5) % 2 === 0;
+      el.style.visibility = on ? "visible" : "hidden";
+    }
+    for (const el of document.querySelectorAll("[data-count]")) {
+      const [a, b] = el.dataset.count.split(",").map(Number);
+      const v = a + (b - a) * ease(clamp((t - +el.dataset.c0) / (+el.dataset.c1 - +el.dataset.c0)));
+      el.textContent = v.toFixed(1) + "k";
+    }
+  }
+  window.DURATION = 27;
+  render(+(new URLSearchParams(location.search).get("t") || 0));
+</script>
+</body></html>
