@@ -132,15 +132,18 @@ which profile is active?
 how heavy are my plugins?
 ```
 
-A small script, `apply.py`, does the switch in one step. It writes
-`enabledPlugins` and `permissions.deny` in `.claude/settings.local.json` of
-the folder the session was opened on, and leaves every other setting untouched. Claude Code
-asks you to approve the command the first time. **The plugins and the denied tools of a
-profile apply when the session restarts on that folder**, and the restart keeps the
+A small script, `apply.py`, does the switch in one step. It writes `enabledPlugins`,
+`skillOverrides` and `permissions.deny` in `.claude/settings.local.json` of the folder the
+session was opened on, and leaves every other setting untouched. Claude Code asks you to
+approve the command the first time. **The plugins, skills and denied tools of a profile apply
+when the session restarts on that folder**, and the restart keeps the
 conversation: "Developer: Reload Window" in VS Code, or quit and `claude --continue` in a
 terminal. Only a newly allowed tool may appear right away (see "What I learned building it").
 Each folder keeps its own profile: your client's website
 does not inherit your data plugins.
+
+Claude answers in the language of your request, even if your `CLAUDE.md` asks for another
+one: "switch to the web profile" gets an English answer, "passe au profil web" a French one.
 
 **The session banner.** The plugin ships a `SessionStart` hook that shows the profile of
 each new session: `Context profile: basic + web`. It merges your user, project and local

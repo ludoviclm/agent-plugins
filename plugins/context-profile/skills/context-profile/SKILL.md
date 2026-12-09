@@ -145,11 +145,13 @@ only. No Python: say so, and point to `/context`, which remains the reference.
 
 - **Hide a single skill of a plugin.** The granularity is the plugin. `skills` covers the
   skills outside plugins only.
-- **Save many tokens by cutting skills.** Above its budget, Claude Code drops descriptions;
-  cutting a plugin mostly gives descriptions back to the other skills, so Claude picks the
-  right one more often. The large savings are heavy built-in tools such as `Artifact`.
-  MCP tools are deferred by default (loaded on demand): denying a server keeps it out of
-  reach, but saves little, and its instructions stay.
+- **Save tokens on skills while the listing stays over its budget.** Above it, Claude Code
+  drops descriptions and the listing stays at its ceiling: cutting a plugin then gives
+  descriptions back to the other skills, so Claude picks the right one more often, but the
+  token count barely moves. Once under budget, the listing shrinks too: on Claude Code 2.1.302,
+  `global` to `web` took skills from 10k to 5k tokens and system tools (plugin tools,
+  `Artifact`) from 14.8k to 8.7k. MCP tools are deferred by default (loaded on demand):
+  denying a server keeps it out of reach, but saves little, and its instructions stay.
 - **Allow a tool denied in the user settings.** Deny rules of every scope add up: a profile
   can deny a tool, not lift a deny set in `~/.claude/settings.json`. `--status` then shows the
   profile as partial.
