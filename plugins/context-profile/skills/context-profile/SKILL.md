@@ -96,6 +96,10 @@ Until then the session keeps the plugins and tools it loaded; only a newly allow
 appear right away (Claude Code reloads permission rules during a session). `/context` after
 the restart shows the result.
 
+**Language**: answer in the language of the user's request, even when other instructions
+(a `CLAUDE.md`, user preferences) ask for another one. "switch to the web profile" gets its
+whole answer in English, the line on the current profile included.
+
 **Missing plugins** - the summary lists them under "Not installed", with their marketplace
 when it is unknown. Ask once for approval, **installing runs third-party code**, then, from
 the session's folder:
