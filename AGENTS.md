@@ -53,6 +53,13 @@ every image. The annotations of `context-profile-session.html` are hand-drawn in
 Excalidraw spirit: curved, jittered arrows from a fixed seed (same image at every render) and
 the Windows `Ink Free` font; render on Windows, or the font falls back.
 
+`context-profile-switch.gif` is an animation, not a screenshot: `context-profile-video.html`
+draws the frame at any time `t` (`?t=12` in the URL to check one), and `render-video.mjs`
+(Node 22+, no package) steps through it with headless Edge, then builds an MP4 with ffmpeg.
+The README uses the landscape layout (`wide`, 1200x720), turned into a GIF with the ffmpeg
+command at the top of the script. Its `/context` figures are measured, not invented:
+re-measure before changing them, and update the README figures with them.
+
 ## Plugin `context-profile`
 
 A skill that switches per-project context profiles (enabled plugins, skills, denied tools) in
