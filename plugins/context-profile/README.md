@@ -4,8 +4,7 @@
 [![license](https://img.shields.io/github/license/ludoviclm/agent-plugins)](../../LICENSE)
 [![python](https://img.shields.io/badge/python-3.8%2B-blue)](#requirements)
 
-**Load only the Claude Code plugins each project needs.** Say which profile you want, in plain
-language, from inside the session:
+### Load only the Claude Code plugins each project needs. Say which profile you want, in plain language, from inside the session:
 
 ![Animated demo: /context reads 39.6k tokens under the global profile; "switch to the web profile"; after a window reload, the same conversation opens under basic + web and /context reads 26.6k tokens, 13k fewer](../../docs/context-profile-switch.gif)
 

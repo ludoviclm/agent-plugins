@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<!-- Animated demo of a profile switch, 1080x1350 (LinkedIn 4:5). render(t) draws the frame at
-     t seconds; render.js steps through it and ffmpeg assembles the frames. The /context figures
+<!-- Animated demo of a profile switch, 1080x1350 (LinkedIn 4:5), or 1200x720 with ?wide=1 (README). render(t) draws the frame at
+     t seconds; render-video.mjs steps through it and ffmpeg assembles the frames. The /context figures
      are real: Claude Code 2.1.302, folder test-site, measured 2026-12-09. -->
 <style>
   :root { --surface-1: #faf8f3; --text-primary: #141414; --text-secondary: #52514e; --text-muted: #85837d;
@@ -62,6 +62,38 @@
             font-size: 28px; color: var(--text-secondary); }
   .footer b { color: var(--text-primary); }
   [data-in] { opacity: 0; }
+
+  /* Wide layout (?wide=1), 1200x720, for the README GIF: same scenes, landscape like the other
+     README images. Caption on top, shorter card, figures table on the left of the gain note. */
+  body.wide { width: 1200px; height: 720px; font-size: 22px; }
+  .wide .eyebrow { left: 50px; top: 36px; font-size: 17px; }
+  .wide .cap { left: 50px; right: 50px; top: 66px; }
+  .wide .cap h1 { font-size: 50px; margin-bottom: 4px; }
+  .wide .cap p { font-size: 25px; }
+  .wide .card { left: 50px; right: 50px; top: 196px; height: 484px; padding: 30px 40px; }
+  .wide .scene { left: 40px; right: 40px; top: 30px; }
+  .wide .prompt { font-size: 28px; }
+  .wide .banner { font-size: 24px; padding: 12px 22px; }
+  .wide .row { font-size: 24px; margin: 10px 0; padding-left: 30px; }
+  .wide .row::before { top: 11px; width: 10px; height: 10px; }
+  .wide ul { font-size: 23px; margin-left: 30px; }
+  .wide li { margin: 4px 0; }
+  .wide code { font-size: 20px; }
+  .wide table { width: 640px; font-size: 25px; margin-top: 18px; }
+  .wide td { padding: 10px 6px; }
+  .wide td.n { width: 120px; }
+  .wide td.was { width: 160px; }
+  .wide tr.total td { font-size: 28px; }
+  .wide tr.total td.was { font-size: 23px; }
+  .wide .gain { top: 170px; right: 10px; font-size: 60px; }
+  .wide .gain small { font-size: 26px; }
+  .wide .palette { top: 90px; width: 620px; font-size: 24px; }
+  .wide .end { left: 50px; top: 230px; }
+  .wide .end .name { font-size: 72px; }
+  .wide .end .repo { font-size: 32px; }
+  .wide .end .own { margin-top: 40px; font-size: 54px; }
+  .wide .end .own span { font-size: 24px; }
+  .wide .footer { display: none; }
 </style></head>
 <body>
 <div class="eyebrow">Claude Code &middot; context-profile plugin</div>
@@ -159,6 +191,8 @@
     }
   }
   window.DURATION = 27;
-  render(+(new URLSearchParams(location.search).get("t") || 0));
+  const q = new URLSearchParams(location.search);
+  if (q.get("wide")) document.body.classList.add("wide");
+  render(+(q.get("t") || 0));
 </script>
 </body></html>
