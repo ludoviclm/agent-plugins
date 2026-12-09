@@ -30,6 +30,12 @@
   .note small { display: block; font-size: 21px; font-weight: 400; color: #3a3936; margin-top: 2px; }
   .before { color: #6f6b85; font-weight: 700; }
   .after { color: var(--series-1); font-weight: 700; }
+  /* Key message, no arrow: the token gain must be the first thing seen */
+  .why { color: var(--series-1); font-weight: 700; }
+  /* Highlighter-marker look: yellow band with soft ends behind dark green text */
+  .why .key { color: #0d5c31; font-size: 44px; display: inline-block; line-height: 1.05; padding: 0 10px; margin-left: -10px;
+              background: linear-gradient(100deg, rgba(255,214,0,0) 1%, rgba(255,214,0,.85) 4%, rgba(255,200,0,.75) 95%, rgba(255,214,0,0) 99%);
+              border-radius: 10px 4px 12px 6px; }
   svg.overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
   .own { margin-top: 22px; font: 700 34px "Ink Free", "Segoe Print", "Comic Sans MS", cursive; color: var(--series-1); }
   .own span { margin-left: 16px; font: 400 18px "Cascadia Code", Consolas, monospace; color: var(--text-secondary); }
@@ -61,6 +67,7 @@
 </div>
 <div class="note before" id="n-before">Before: global<small>every plugin loaded</small></div>
 <div class="note after" id="n-after">After: web<small>only the web plugins</small></div>
+<div class="note why" style="top:530px; width:235px"><span class="key">Fewer tokens,</span><small>and Claude picks the right skill more often.</small></div>
 <script>
   // Sketchy arrows in the Excalidraw spirit: a curved stroke drawn twice with a small jitter,
   // and an open arrowhead of two short strokes. Seeded so every render looks the same.
